@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Crypto-Shredding Chat</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #f4f6f8;
+    text-align: center;
+}
+
+.container {
+    margin-top: 40px;
+}
+
+.hidden {
+    display: none;
+}
+
+button, input, select {
+    padding: 10px;
+    margin: 6px;
+}
+
+.chat-box {
+    border: 1px solid #333;
+    width: 60%;
+    height: 200px;
+    margin: auto;
+    overflow-y: auto;
+    background: white;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Secure Chat Portal</h1>
+
+<div class="container">
+
+<!-- OPTIONS -->
+<div id="optionSection">
+    <button onclick="initiateChat()">Initiate Chat</button>
+    <button onclick="joinChat()">Join Chat</button>
+</div>
+
+<!-- INITIATE -->
+<div id="initiateSection" class="hidden">
+    <h3>Initiate Chat</h3>
+    <p>Secret Code: <b id="secretCode"></b></p>
+    <input type="number" id="userLimit" placeholder="User Limit"><br>
+    <input type="number" id="sessionTime" placeholder="Session Time (seconds)"><br>
+    <button onclick="startSession()">Start Session</button>
+</div>
+
+<!-- JOIN -->
+<div id="joinSection" class="hidden">
+    <h3>Join Chat</h3>
+    <input type="text" id="joinCode" placeholder="Enter Secret Code"><br>
+    <button onclick="verifyCode()">Join</button>
+    <p id="joinMsg"></p>
+</div>
+
+<!-- CHAT -->
+<div id="chatSection" class="hidden">
+    <h3>Chat Room</h3>
+
+    <div class="chat-box" id="chatBox"></div><br>
+
+    <input type="text" id="msg" placeholder="Message">
+    <button onclick="sendMsg()">Send</button><br>
+
+    <button onclick="startTimer()">Start</button>
+    <button onclick="terminateChat()">Terminate</button>
+    <button onclick="showLogs()">Log Activity</button>
+
+    <h4>Upload File</h4>
+    <input type="file"><br>
+
+    <select>
+        <option>Select File</option>
+        <option>document.pdf</option>
+        <option>image.png</option>
+    </select>
+</div>
+
+</div>
+
+<script>
+let secret = "";
+let users = 0;
+let limit = 0;
+let logs = [];
+
+function initiateChat() {
+    document.getElementById("optionSection").classList.add("hidden");
+    document.getElementById("initiateSection").classList.remove("hidden");
+
+    secret = Math.floor(100000 + Math.random() * 900000);
+    localStorage.setItem("secretCode", secret);
+
+    document.getElementById("secretCode").innerText = secret;
+}
+
+
+function joinChat() {
+    document.getElementById("optionSection").classList.add("hidden");
+    document.getElementById("joinSection").classList.remove("hidden");
+}
+function verifyCode() {
+    let code = document.getElementById("joinCode").value;
+    let msg = document.getElementById("joinMsg");
+
+    let storedSecret = localStorage.getItem("secretCode");
+    limit = parseInt(localStorage.getItem("userLimit")) || 0;
+
+    if (code === storedSecret) {
+        if (users < limit) {
+            users++;
+            openChat("User joined");
+        } else {
+            msg.innerHTML = "User limit exceeded. Waiting for initiator approval!";
+            alert("Intrusion alert: User limit exceeded!");
+            addLog("Intrusion detected");
+        }
+    } else {
+        msg.innerHTML = "Invalid Secret Code!";
+    }
+}
+
+
+
+function startSession() {
+    limit = parseInt(document.getElementById("userLimit").value);
+    localStorage.setItem("userLimit", limit);
+
+    users = 1; // initiator joined
+    openChat("Initiator started chat");
+}
+
+
+
+function openChat(text) {
+    document.getElementById("initiateSection").classList.add("hidden");
+    document.getElementById("joinSection").classList.add("hidden");
+    document.getElementById("chatSection").classList.remove("hidden");
+    addLog(text);
+}
+
+function sendMsg() {
+    let msg = document.getElementById("msg").value;
+    let box = document.getElementById("chatBox");
+    box.innerHTML += "<p>" + msg + "</p>";
+    addLog("Message sent");
+}
+
+function startTimer() {
+    addLog("File destruction timer started");
+    setTimeout(() => {
+        alert("Files destroyed (Crypto-Shredding)");
+        addLog("Files destroyed");
+    }, 10000);
+}
+
+function terminateChat() {
+    alert("Chat Terminated");
+    addLog("Chat terminated");
+    location.reload();
+}
+
+function showLogs() {
+    alert(logs.join("\n"));
+}
+
+function addLog(text) {
+    logs.push(text);
+}
+</script>
+
+</body>
+</html>

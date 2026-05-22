@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Crypto-Shredding</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            text-align: center;
+            margin: 0;
+        }
+
+        header {
+            background: #1e293b;
+            color: white;
+            padding: 15px;
+        }
+
+        button {
+            padding: 10px 22px;
+            margin: 12px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        input {
+            padding: 10px;
+            margin: 8px;
+            width: 220px;
+            font-size: 15px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .success {
+            color: green;
+            font-weight: bold;
+        }
+
+        .error {
+            color: red;
+            font-weight: bold;
+        }
+
+        .container {
+            margin-top: 60px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Crypto-Shredding</h1>
+</header>
+
+<div class="container">
+
+    <!-- HOME PAGE -->
+    <div id="homeSection">
+        <button onclick="showLogin()">Login</button>
+        <button onclick="showRegister()">Register</button>
+    </div>
+
+    <!-- LOGIN PAGE -->
+    <div id="loginSection" class="hidden">
+        <h2>Login</h2>
+        <input type="text" id="loginUser" placeholder="Username"><br>
+        <input type="password" id="loginPass" placeholder="Password"><br>
+        <button onclick="login()">Login</button><br>
+        <button onclick="goHome()">Back</button>
+        <p id="loginMsg"></p>
+
+        <!-- Start Chat Button -->
+        <button id="chatBtn" class="hidden" onclick="startChat()">Start Chat</button>
+    </div>
+
+    <!-- REGISTER PAGE -->
+    <div id="registerSection" class="hidden">
+        <h2>Register</h2>
+        <input type="text" id="regUser" placeholder="Username"><br>
+        <input type="password" id="regPass" placeholder="Password"><br>
+        <button onclick="register()">Register</button><br>
+        <button onclick="goHome()">Back</button>
+        <p id="registerMsg"></p>
+    </div>
+
+</div>
+
+<script>
+    let storedUsername = "";
+    let storedPassword = "";
+
+    function hideAll() {
+        document.getElementById("homeSection").classList.add("hidden");
+        document.getElementById("loginSection").classList.add("hidden");
+        document.getElementById("registerSection").classList.add("hidden");
+    }
+
+    function showLogin() {
+        hideAll();
+        document.getElementById("loginSection").classList.remove("hidden");
+        document.getElementById("chatBtn").classList.add("hidden");
+        document.getElementById("loginMsg").textContent = "";
+    }
+
+    function showRegister() {
+        hideAll();
+        document.getElementById("registerSection").classList.remove("hidden");
+    }
+
+    function goHome() {
+        hideAll();
+        document.getElementById("homeSection").classList.remove("hidden");
+    }
+
+    function register() {
+        const user = document.getElementById("regUser").value;
+        const pass = document.getElementById("regPass").value;
+        const msg = document.getElementById("registerMsg");
+
+        if (user === "" || pass === "") {
+            msg.textContent = "Unsuccessful registration!";
+            msg.className = "error";
+        } else {
+            storedUsername = user;
+            storedPassword = pass;
+            msg.textContent = "Registration successful!";
+            msg.className = "success";
+        }
+    }
+
+    function login() {
+        const user = document.getElementById("loginUser").value;
+        const pass = document.getElementById("loginPass").value;
+        const msg = document.getElementById("loginMsg");
+        const chatBtn = document.getElementById("chatBtn");
+
+        if (user === storedUsername && pass === storedPassword && user !== "") {
+            msg.textContent = "Login successful!";
+            msg.className = "success";
+            chatBtn.classList.remove("hidden"); // SHOW START CHAT
+        } else {
+            msg.textContent = "Login failed!";
+            msg.className = "error";
+            chatBtn.classList.add("hidden");
+        }
+    }
+
+    function startChat() {
+        alert("Chat started successfully!");
+        window.location.href = "chat.html";
+        // Later: redirect to chat page
+        // window.location.href = "chat.html";
+    }
+</script>
+
+</body>
+</html>
+
